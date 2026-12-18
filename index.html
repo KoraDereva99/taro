@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Таро</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#14112a;--panel:#201b40;--ink:#ece1c8;--dim:#a79fc0;--gold:#d2a94f;--wine:#8c3558;--r:#e08a8a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+body{padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;margin:0 0 8px}
+h1{font-size:40px;text-align:center;margin-top:24px}
+h2{font-size:28px}h3{font-size:21px;color:var(--gold)}
+p{margin:0 0 10px}.sub{color:var(--dim);text-align:center;margin-bottom:28px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid #3a3366;border-radius:10px;padding:12px 16px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.menu button{display:block;width:100%;text-align:left;margin-bottom:12px;padding:16px}
+.menu b{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;display:block;color:var(--gold)}
+.menu span{color:var(--dim);font-size:14px}
+.main{background:var(--gold);color:#1b1530;border:0;font-weight:600;width:100%;margin:12px 0}
+.back{background:none;border:0;color:var(--dim);padding:4px 0;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips button{padding:8px 14px;border-radius:20px}
+.chips .on{background:var(--wine);border-color:var(--wine)}
+input{width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid #3a3366;border-radius:10px;padding:12px}
+.card{background:var(--panel);border:1px solid #3a3366;border-radius:12px;padding:14px;margin:12px 0}
+.card.rev{border-color:var(--r)}
+.face{width:112px;float:left;margin:0 14px 6px 0;perspective:700px;cursor:zoom-in}
+.face.big{width:190px;float:none;margin:18px auto}
+.face .in{position:relative;aspect-ratio:340/590;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.7,.2,1);transform:rotateY(180deg)}
+.face.open .in{transform:none}
+.bk,.ft{position:absolute;inset:0;backface-visibility:hidden;border-radius:7px;overflow:hidden}
+.bk{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;border:2px solid var(--gold);background:repeating-linear-gradient(45deg,#2a2354 0 8px,#33295f 8px 16px);color:var(--gold);font-size:38px}
+.ft{box-shadow:0 6px 18px #0008}
+.face.open .ft{animation:glow 1.6s .5s}
+.face img{width:100%;height:100%;display:block;object-fit:cover}
+.face img.rv{transform:rotate(180deg)}
+.face.closed{cursor:pointer}
+@keyframes glow{50%{box-shadow:0 0 28px #d2a94fcc}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+@keyframes fan{from{transform:rotate(0) translateY(20px);opacity:0}}
+@keyframes shuf{from{transform:translateX(-46px) rotate(-9deg)}to{transform:translateX(46px) rotate(9deg)}}
+@keyframes tw{from{opacity:.35}to{opacity:1}}
+html{background:var(--bg)}body{background:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;animation:tw 5s ease-in-out infinite alternate;
+background:radial-gradient(1.5px 1.5px at 12% 18%,#fffa,transparent),radial-gradient(1px 1px at 70% 40%,#fff9,transparent),radial-gradient(1.5px 1.5px at 40% 78%,#fff8,transparent),radial-gradient(1px 1px at 88% 85%,#fffa,transparent),radial-gradient(1px 1px at 25% 52%,#fff7,transparent);background-size:340px 340px}
+.card{animation:up .6s both}
+.fan{display:flex;justify-content:center;margin:18px 0 6px}
+.fan img{width:92px;border-radius:7px;box-shadow:0 6px 18px #000a;margin:0 -12px;transform:rotate(var(--a));animation:fan 1s both}
+.fan img:nth-child(2){position:relative;top:-10px;z-index:1;animation-delay:.15s}
+.fan img:nth-child(3){animation-delay:.3s}
+.deck{position:relative;height:120px;width:70px;margin:34px auto}
+.deck i{position:absolute;inset:0;border:2px solid var(--gold);border-radius:7px;background:repeating-linear-gradient(45deg,#2a2354 0 8px,#33295f 8px 16px);animation:shuf .45s ease-in-out infinite alternate}
+.deck i:nth-child(2){animation-delay:.1s}.deck i:nth-child(3){animation-delay:.2s}
+.zoom{position:fixed;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;z-index:9;animation:up .25s}
+.zoom img{max-height:88vh;max-width:90vw;border-radius:8px}.zoom img.rv{transform:rotate(180deg)}
+.list img,.chips img{width:22px;height:38px;object-fit:cover;vertical-align:middle;border-radius:3px;margin-right:8px}
+.chips img.rv{transform:rotate(180deg)}
+.pos{color:var(--dim);font-size:14px}
+.tag{color:var(--r);font-size:14px}
+.clear{clear:both}
+.list{max-height:260px;overflow:auto;margin:8px 0}
+.list button{display:block;width:100%;text-align:left;margin-bottom:4px;padding:8px 12px}
+.sum{border-left:3px solid var(--gold);padding-left:12px;margin-top:16px}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand();}
+const uid=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id)||0;
+// ---- ДАННЫЕ: название|прямое|перевёрнутое|совет ----
+const MAJ=`Шут|Новое начало, свобода, доверие жизни|Безрассудство, страх шагнуть в неизвестное|Прыгай, но смотри под ноги
+Маг|Воля, ресурсы, умение действовать|Манипуляции, нереализованный потенциал|У тебя уже есть всё нужное
+Верховная Жрица|Интуиция, тайное знание, тишина|Игнорирование чутья, скрытые мотивы|Слушай внутренний голос
+Императрица|Изобилие, забота, творчество|Зависимость, застой, пренебрежение собой|Позаботься о себе и о том, что растёт
+Император|Порядок, структура, ответственность|Жёсткость, чрезмерный контроль|Нужны чёткие границы и план
+Иерофант|Традиции, наставник, общие ценности|Догмы, бунт против правил|Спроси совета у знающего человека
+Влюблённые|Любовь, гармония, выбор по сердцу|Разлад, сомнения в выборе|Выбирай честно с самим собой
+Колесница|Победа, движение, сила воли|Потеря курса, агрессия|Держи курс и не отвлекайся
+Сила|Мужество, мягкая сила, самообладание|Неуверенность, срыв|Действуй терпением и добротой
+Отшельник|Уединение, поиск собственного ответа|Изоляция, затянувшееся одиночество|Побудь в тишине, ответ внутри
+Колесо Фортуны|Перемены, удача, новый цикл|Неудачная полоса, сопротивление переменам|Прими поворот, он не навсегда
+Справедливость|Честность, закон, причина и следствие|Несправедливость, уход от ответственности|Отвечай за свои решения
+Повешенный|Пауза, новый взгляд, осознанная жертва|Бессмысленная жертва, застой|Посмотри на ситуацию иначе
+Смерть|Конец этапа, глубокая трансформация|Страх перемен, цепляние за старое|Отпусти то, что отжило
+Умеренность|Баланс, терпение, гармония|Крайности, дисбаланс|Найди золотую середину
+Дьявол|Зависимость, соблазны, привязанность|Освобождение, осознание своих цепей|Спроси себя, что тебя держит
+Башня|Крах иллюзий, внезапные перемены|Страх краха, отсрочка неизбежного|На руинах строится честнее
+Звезда|Надежда, исцеление, вдохновение|Разочарование, потеря веры|Верь, всё налаживается
+Луна|Иллюзии, тревоги, подсознание|Туман рассеивается, правда выходит наружу|Не принимай решений в тумане
+Солнце|Радость, успех, ясность|Временная тень, приглушённая радость|Радуйся и делись теплом
+Суд|Пробуждение, итоги, призвание|Самокритика, упущенный зов|Подведи итоги и ответь на зов
+Мир|Завершение, целостность, успех|Незавершённость, последний рывок|Закрой цикл и отпразднуй`;
+const RN=["Туз","Двойка","Тройка","Четвёрка","Пятёрка","Шестёрка","Семёрка","Восьмёрка","Девятка","Десятка","Паж","Рыцарь","Королева","Король"];
+const SU=[
+["Жезлов","🔥","огонь",`Искра, новая идея, прилив энергии|Идея не взлетает, нет сил
+План, выбор направления|Страх выйти из зоны комфорта
+Расширение, ждёшь результатов|Задержки, сорванные планы
+Праздник, стабильность, дом|Напряжение, нестабильность дома
+Соперничество, споры|Конфликт копится скрытым
+Победа, признание|Провал, нет признания
+Защита своей позиции|Усталость, готовность сдаться
+Скорость, новости|Задержки, суета
+Стойкость, ещё один рывок|Выгорание, упрямство
+Тяжёлая ноша, перегруз|Пора сложить лишнее
+Вдохновение, весть|Незрелость, пустые обещания
+Порыв, смелое действие|Горячность, импульсивность
+Харизма, уверенность|Ревность, властность
+Лидер с видением|Тирания, самодурство`],
+["Кубков","💧","вода",`Новые чувства, начало любви|Закрытость, подавленные чувства
+Взаимность, союз|Разлад, дисбаланс в паре
+Дружба, радость вместе|Излишества, сплетни
+Апатия, скука|Выход из апатии
+Потеря, сожаление|Принятие, движение вперёд
+Ностальгия, тёплые воспоминания|Застревание в прошлом
+Иллюзии, слишком много выбора|Ясность, выбор сделан
+Уход ради большего|Страх уйти, возврат
+Исполнение желания|Самодовольство, неудовлетворённость
+Семейное счастье, гармония|Конфликты в семье
+Нежное послание, творчество|Эмоциональная незрелость
+Романтик, предложение|Капризы, обманчивое очарование
+Эмпатия, интуиция|Эмоциональная зависимость
+Мудрость сердца, баланс|Манипуляции, холодность`],
+["Мечей","🌬","воздух",`Ясность, истина, прорыв|Путаница, жестокие слова
+Тупик, трудный выбор|Нежелание видеть, вынужденное решение
+Боль сердца, расставание|Исцеление, прощение
+Отдых, восстановление|Выгорание, тревога не отпускает
+Победа любой ценой|Примирение, сожаление о ссоре
+Переход, спокойствие после бури|Не получается уйти от проблем
+Хитрость, обход правил|Раскрытый обман, признание
+Самоограничение, ощущение ловушки|Освобождение
+Тревога, бессонница|Страхи отступают
+Конец, дно, дальше только вверх|Выживание, медленное восстановление
+Любопытство, новые мысли|Болтливость, колкости
+Напор, быстрые решения|Резкость, спешка
+Трезвый ум, честность|Холодность, горечь
+Логика, справедливость|Жёсткость, злоупотребление властью`],
+["Пентаклей","🪙","земля",`Новая возможность, деньги|Упущенный шанс
+Баланс, жонглирование делами|Хаос в финансах
+Командная работа, мастерство|Халтура, нет сотрудничества
+Накопление, контроль|Скупость или расточительность
+Нужда, одиночество|Помощь рядом, выход из кризиса
+Щедрость, взаимовыгодный обмен|Долги, неравный обмен
+Терпение, ждёшь урожая|Нетерпение, напрасный труд
+Труд, обучение, мастерство|Перфекционизм, рутина без смысла
+Достаток, независимость|Зависимость, переоценка богатства
+Богатство, семья, наследие|Семейные споры из-за денег
+Учёба, новая цель|Лень, упущенные дела
+Надёжность, упорный труд|Застой, занудство
+Забота, практичность|Бытовая тревога, жадность
+Успех, стабильность|Алчность, консерватизм`]];
+const D=[];
+MAJ.split("\n").forEach((l,i)=>{const[n,u,r,a]=l.split("|");D.push({n,u,r,a,maj:1,sym:["★",i]})});
+SU.forEach(([g,e,el,t])=>t.split("\n").forEach((l,i)=>{const[u,r]=l.split("|");D.push({n:RN[i]+(i>9?" ":" ")+g,u,r,a:u.split(",")[0],suit:el,sym:[e,i<10?i+1:""]})}));
+D.forEach(c=>{if(c.maj)c.sym[1]=["0","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI"][c.sym[1]]});
+// ---- УТИЛИТЫ ----
+const $=s=>document.querySelector(s),app=$("#app");
+const txt=(c,r)=>r?c.r:c.u;
+function seeded(s){return()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(str){let h=0;for(const ch of str)h=Math.imul(31,h)+ch.charCodeAt(0)|0;return h}
+function draw(n){const a=[...D.keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n).map(i=>({c:D[i],rev:Math.random()<.3}))}
+const face=(c,rev,cls="")=>`<div class="face ${cls}"><div class="in"><div class="bk">✦</div><div class="ft"><img class="${rev?"rv":""}" src="cards/${D.indexOf(c)}.jpg" alt="${c.n}"></div></div></div>`;
+function reveal(root,base=350,step=700){root.querySelectorAll(".face:not(.open)").forEach((f,k)=>setTimeout(()=>f.classList.add("open"),base+k*step))}
+const dl=k=>`style="animation-delay:${k*.7}s"`;
+function shuffle(el,fn){el.innerHTML='<div class="deck"><i></i><i></i><i></i></div><p class="sub">Тасую колоду…</p>';setTimeout(fn,1100)}
+document.addEventListener("click",e=>{const im=e.target.closest(".face.open img");if(!im)return;const o=document.createElement("div");o.className="zoom";o.innerHTML=`<img src="${im.src}" class="${im.className}">`;o.onclick=()=>o.remove();document.body.appendChild(o)});
+const head=(c,rev)=>`<h3>${c.n}</h3>${rev?'<p class="tag">перевёрнутая</p>':""}`;
+function summary(res){const m=res.filter(x=>x.c.maj).length,r=res.filter(x=>x.rev).length;let s=[];
+ if(m>=2)s.push("Много старших арканов: период важный, события не случайны.");
+ if(r>=2)s.push("Несколько перевёрнутых карт: есть внутренние блоки или то, что пока скрыто.");
+ else if(r===0)s.push("Все карты прямые: энергия течёт свободно.");
+ const el={};res.forEach(x=>{if(x.c.suit)el[x.c.suit]=(el[x.c.suit]||0)+1});
+ const top=Object.entries(el).sort((a,b)=>b[1]-a[1])[0];
+ if(top&&top[1]>=2)s.push({огонь:"Преобладает огонь: время действовать.",вода:"Преобладает вода: на первом плане чувства.",воздух:"Преобладает воздух: многое решается мыслями и разговорами.",земля:"Преобладает земля: важны практика, деньги и работа."}[top[0]]);
+ return s.join(" ")||"Карты расставляют акценты ровно: смотри на каждую позицию отдельно."}
+const home=()=>{app.innerHTML=`<h1>Таро</h1><div class="fan"><img style="--a:-9deg" src="cards/17.jpg" alt=""><img style="--a:0deg" src="cards/18.jpg" alt=""><img style="--a:9deg" src="cards/19.jpg" alt=""></div><p class="sub">Выбери, с чего начать</p><div class="menu">
+<button id="m1"><b>Карта дня</b><span>Один совет на сегодня</span></button>
+<button id="m2"><b>Расклад на тему</b><span>Три карты: прошлое, настоящее, будущее</span></button>
+<button id="m3"><b>Свой расклад</b><span>Выбери выпавшие карты, я их растолкую</span></button></div>
+<p class="sub" style="font-size:13px">Таро это повод подумать, а не приговор. Решения всегда за тобой.</p>`;
+ $("#m1").onclick=day;$("#m2").onclick=theme;$("#m3").onclick=custom};
+const bk=()=>`<button class="back" id="bk">← Назад</button>`;
+const bind=()=>$("#bk").onclick=home;
+// ---- КАРТА ДНЯ ----
+function day(){const d=new Date().toISOString().slice(0,10),r=seeded(hash(d+"|"+uid));
+ const c=D[Math.floor(r()*D.length)],rev=r()<.3;
+ app.innerHTML=bk()+`<h2>Карта дня</h2><p class="pos">Нажми на карту, чтобы открыть</p>${face(c,rev,"big closed")}<div id="o"></div>`;bind();
+ const f=$(".face");let done=0;
+ f.onclick=()=>{if(done)return;done=1;f.classList.add("open");f.classList.remove("closed");
+  setTimeout(()=>{$("#o").innerHTML=`<div class="card ${rev?"rev":""}">${head(c,rev)}<p>${txt(c,rev)}.</p><p><b>Совет дня:</b> ${rev?"присмотрись к тому, что мешает. ":""}${c.maj?c.a:"держи в голове тему: "+c.a.toLowerCase()}.</p></div><p class="pos">Карта дня одна на сутки, завтра будет новая. Нажми на картинку, чтобы рассмотреть.</p>`},900)}}
+// ---- РАСКЛАД НА ТЕМУ ----
+const TH={"Любовь":"В отношениях","Работа":"В делах","Деньги":"В финансах","Я сам(а)":"Для тебя"};
+function theme(){let t="Любовь";
+ app.innerHTML=bk()+`<h2>Расклад на тему</h2><p>Выбери тему или напиши свой вопрос, сосредоточься и вытяни карты.</p><div class="chips" id="ch">${Object.keys(TH).map(k=>`<button data-t="${k}" class="${k===t?"on":""}">${k}</button>`).join("")}</div><input id="q" placeholder="Или свой вопрос (необязательно)" maxlength="120"><button class="main" id="go">Вытянуть три карты</button><div id="o"></div>`;bind();
+ $("#ch").onclick=e=>{if(!e.target.dataset.t)return;t=e.target.dataset.t;document.querySelectorAll("#ch button").forEach(b=>b.classList.toggle("on",b===e.target))};
+ $("#go").onclick=()=>{const q=$("#q").value.trim(),lens=q?"По твоему вопросу":TH[t],res=draw(3),P=["Прошлое","Настоящее","Будущее"],o=$("#o");
+  $("#go").disabled=true;o.scrollIntoView({behavior:"smooth"});
+  shuffle(o,()=>{$("#go").disabled=false;
+   o.innerHTML=`<h3 style="margin-top:12px">${q?"«"+q.replace(/</g,"&lt;")+"»":t}</h3>`+res.map((x,i)=>`<div class="card ${x.rev?"rev":""}" ${dl(i)}>${face(x.c,x.rev)}<p class="pos">${P[i]}</p>${head(x.c,x.rev)}<p>${lens}: ${txt(x.c,x.rev).toLowerCase()}.</p><div class="clear"></div></div>`).join("")+`<div class="sum card" ${dl(3)}><b>Общий вывод.</b> ${summary(res)}</div>`;
+   reveal(o)})}}
+// ---- СВОЙ РАССКЛАД ----
+function custom(){const sel=[];
+ app.innerHTML=bk()+`<h2>Свой расклад</h2><p>Найди карты, которые выпали, и добавь по порядку. Нажми на выбранную карту, чтобы перевернуть её.</p><input id="s" placeholder="Поиск: «Башня», «Кубков», «Паж»…"><div class="list" id="l"></div><div class="chips" id="sel"></div><button class="main" id="go">Растолковать</button><div id="o"></div>`;bind();
+ const lst=()=>{const f=$("#s").value.trim().toLowerCase();$("#l").innerHTML=D.map((c,i)=>[c,i]).filter(([c])=>c.n.toLowerCase().includes(f)).map(([c,i])=>`<button data-i="${i}"><img loading="lazy" src="cards/${i}.jpg" alt="">${c.n}</button>`).join("")||"<p class='pos'>Ничего не найдено, проверь название.</p>"};
+ const rs=()=>{$("#sel").innerHTML=sel.length?sel.map((x,k)=>`<button data-k="${k}" class="on"><img class="${x.rev?"rv":""}" src="cards/${x.i}.jpg" alt="">${k+1}. ${D[x.i].n}${x.rev?" ↺":""} <span data-d="${k}">✕</span></button>`).join(""):"<p class='pos'>Пока ни одной карты.</p>"};
+ $("#s").oninput=lst;lst();rs();
+ $("#l").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(sel.length>=10)return alert("Максимум 10 карт");sel.push({i:+b.dataset.i,rev:false});rs()};
+ $("#sel").onclick=e=>{if(e.target.dataset.d){sel.splice(+e.target.dataset.d,1);rs();return}const b=e.target.closest("button");if(b){sel[+b.dataset.k].rev=!sel[+b.dataset.k].rev;rs()}};
+ $("#go").onclick=()=>{const o=$("#o");if(!sel.length){o.innerHTML="<p class='tag'>Сначала добавь хотя бы одну карту.</p>";return}
+  const res=sel.map(x=>({c:D[x.i],rev:x.rev}));
+  o.scrollIntoView({behavior:"smooth"});
+  shuffle(o,()=>{o.innerHTML=res.map((x,k)=>`<div class="card ${x.rev?"rev":""}" ${dl(k)}>${face(x.c,x.rev)}<p class="pos">Карта ${k+1}</p>${head(x.c,x.rev)}<p>${txt(x.c,x.rev)}.</p><div class="clear"></div></div>`).join("")+(res.length>1?`<div class="sum card" ${dl(res.length)}><b>Общий вывод.</b> ${summary(res)}</div>`:"");reveal(o,300,500)})}}
+home();
+</script>
+</body>
+</html>
